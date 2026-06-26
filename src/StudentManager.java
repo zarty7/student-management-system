@@ -1,5 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class StudentManager {
     private List<Student> students = new ArrayList<>();
@@ -14,46 +16,45 @@ public class StudentManager {
     }
 
     public Student findByName(String name) {
-        if (name == null || name.isEmpty()) {
-            return null;
-        }
+        if (name == null || name.isEmpty()) return null;
         for (Student s : students) {
-            if (s.getName().equalsIgnoreCase(name)) {
-                return s;
-            }
+            if (s.getName().equalsIgnoreCase(name)) return s;
         }
         return null;
     }
 
     public boolean deleteByName(String name) {
         Student found = findByName(name);
-        if (found != null) {
-            students.remove(found);
-            System.out.println("Deleted: " + found);
-            return true;
-        }
-        System.out.println("Student not found: " + name);
+        if (found != null) { students.remove(found); return true; }
         return false;
     }
 
-    public int getCount() {
-        return students.size();
+    public int getCount() { return students.size(); }
+
+    // 导出功能
+    public void exportToCSV(String filename) {
+        try (FileWriter writer = new FileWriter(filename)) {
+            writer.write("ID,Name,Age,GPA\n");
+            for (Student s : students) {
+                writer.write(s.getId() + "," + s.getName() + "," + s.getAge() + "," + s.getGpa() + "\n");
+            }
+            System.out.println("Exported to " + filename);
+        } catch (IOException e) {
+            System.out.println("Export failed: " + e.getMessage());
+        }
     }
 
     public void listAll() {
         System.out.println("=== All Students (Total: " + students.size() + ") ===");
-        for (Student s : students) {
-            System.out.println(s);
-        }
+        for (Student s : students) System.out.println(s);
     }
 
     public static void main(String[] args) {
-        StudentManager manager = new StudentManager();
-        manager.addStudent(new Student("001", "Alice", 20, 3.8));
-        manager.addStudent(new Student("002", "Bob", 21, 3.5));
-        manager.addStudent(new Student("003", "Charlie", 19, 3.9));
-        manager.listAll();
-        manager.deleteByName("Bob");
-        manager.listAll();
+        StudentManager mgr = new StudentManager();
+        mgr.addStudent(new Student("001", "Alice", 20, 3.8));
+        mgr.addStudent(new Student("002", "Bob", 21, 3.5));
+        mgr.addStudent(new Student("003", "Charlie", 19, 3.9));
+        mgr.listAll();
+        mgr.exportToCSV("students.csv");
     }
 }
