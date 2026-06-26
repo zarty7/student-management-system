@@ -2,6 +2,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class StudentManager {
     private List<Student> students = new ArrayList<>();
@@ -25,16 +27,13 @@ public class StudentManager {
 
     public boolean deleteByName(String name) {
         Student found = findByName(name);
-        if (found != null) {
-            students.remove(found);
-            return true;
-        }
+        if (found != null) { students.remove(found); return true; }
         return false;
     }
 
     public int getCount() { return students.size(); }
 
-    // 排序功能
+    // === 排序功能 (from feature-sort) ===
     public void sortByGpa() {
         students.sort(Comparator.comparingDouble(Student::getGpa).reversed());
         System.out.println("Sorted by GPA (descending)");
@@ -43,6 +42,19 @@ public class StudentManager {
     public void sortByName() {
         students.sort(Comparator.comparing(Student::getName));
         System.out.println("Sorted by Name");
+    }
+
+    // === 导出功能 (from feature-export) ===
+    public void exportToCSV(String filename) {
+        try (FileWriter writer = new FileWriter(filename)) {
+            writer.write("ID,Name,Age,GPA\n");
+            for (Student s : students) {
+                writer.write(s.getId() + "," + s.getName() + "," + s.getAge() + "," + s.getGpa() + "\n");
+            }
+            System.out.println("Exported to " + filename);
+        } catch (IOException e) {
+            System.out.println("Export failed: " + e.getMessage());
+        }
     }
 
     public void listAll() {
@@ -57,5 +69,6 @@ public class StudentManager {
         mgr.addStudent(new Student("003", "Charlie", 19, 3.9));
         mgr.sortByGpa();
         mgr.listAll();
+        mgr.exportToCSV("students.csv");
     }
 }
